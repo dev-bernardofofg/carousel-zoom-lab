@@ -1,48 +1,59 @@
 # carousel-zoom-lab
 
-Playground para validar o `CarouselZoom` — pinça, arrasto e duplo toque dentro
-do carrossel do shadcn/ui, antes de abrir o PR upstream.
+Playground for validating `CarouselZoom` — pinch, pan and double tap inside
+shadcn/ui's carousel — before proposing it upstream.
 
 ```bash
 npm install
 npm run dev
 ```
 
-O dev server sobe com `host: true`. Abra o endereço `Network` no celular: pinça
-e duplo toque não são reproduzíveis no desktop, e é lá que implementações desse
-tipo divergem entre browsers.
+The dev server binds to all interfaces. Open the `Network` address on a phone:
+pinch and double tap cannot be reproduced on desktop, and phones are exactly
+where implementations like this diverge between browsers.
 
-## O que o lab isola
+## What the lab isolates
 
-O componente vive em `src/components/ui/carousel.tsx`, cópia fiel da versão em
-desenvolvimento. O playground não o instrumenta: o painel de estado lê o
-`transform` e o `data-zoomed` direto do DOM (`src/components/zoom-inspector.tsx`),
-então observa o que o componente realmente produziu, sem estado extra criado só
-para o teste.
+The component lives in `src/components/ui/carousel.tsx`, a faithful copy of the
+version under development. The playground does not instrument it: the state
+panel reads `transform` and `data-zoomed` straight from the DOM
+(`src/hooks/use-zoom-inspector.ts`), so it observes what the component actually
+produced instead of state exposed only for the test.
 
-O contador de "drags aceitos" vem de um `watchDrag` passado por `opts` no próprio
-playground. Ele serve a dois propósitos: mostrar quando o embla aceitou um
-arrasto, e provar que o `Carousel` continua respeitando o `watchDrag` do usuário
-depois da mudança — o composto interno só o consulta quando o zoom não vetou nada.
+The "accepted drags" counter comes from a `watchDrag` passed through `opts` by
+the playground itself. It serves two purposes: showing when embla accepted a
+drag, and proving that `Carousel` still honours a user-supplied `watchDrag`
+after the change — the internal composition only consults it when zoom has not
+vetoed the gesture.
 
-## Roteiro
+## Checklist
 
-A lista numerada na página cobre os sete casos. Os três que costumam quebrar:
+The numbered list on the page covers seven cases. The three that usually break:
 
-1. **Arrasto ampliado não pode trocar de slide.** Com `scale > 1`, o contador de
-   drags aceitos precisa ficar parado — é o `lockDrag` agindo.
-2. **Troca de slide com zoom ativo.** Ampliar e avançar pelo botão precisa
-   resetar o zoom, senão o arrasto segue vetado e o carrossel trava.
-3. **Rolagem vertical da página.** Em 100% o `touch-action` não é `none`, então o
-   gesto vertical sobre o carrossel ainda deve rolar a página.
+1. **A drag while zoomed must not change slides.** With `scale > 1` the accepted
+   drags counter has to stay put — that is `lockDrag` doing its job.
+2. **Changing slides while zoomed.** Zooming in and pressing Next must reset the
+   zoom, otherwise dragging stays vetoed and the carousel locks up.
+3. **Page scrolling.** At 100% `touch-action` is not `none`, so a vertical drag
+   over the carousel should still scroll the page.
 
-## Zoom nativo do browser
+## Native browser zoom
 
-O `index.html` usa viewport padrão **de propósito** — com `user-scalable`
-liberado, que é o cenário genérico de quem instala o shadcn. É o caso em que a
-pinça do componente pode competir com a do browser em `scale === 1`, já que
-`touch-action: none` só entra depois de ampliar.
+`index.html` uses the default viewport **on purpose** — with `user-scalable`
+left enabled, which is the generic scenario for anyone installing shadcn. That
+is the case where the component's pinch can compete with the browser's own,
+since `touch-action: none` only kicks in after zooming.
 
-No app onde o componente nasceu isso não aparecia: aquele PWA define
-`user-scalable: false`. Testar aqui com o zoom nativo ligado é justamente o
-cenário mais hostil.
+The app this component came from never hit that: it is a PWA with
+`user-scalable: false`. Testing here with native zoom on is the harshest case.
+
+## Upstream
+
+See [UPSTREAM.md](./UPSTREAM.md) for the contribution plan: exact paths in the
+shadcn-ui/ui monorepo, what still has to be done before opening the PR, and the
+two design decisions reviewers are most likely to question.
+
+## License
+
+MIT. `src/components/ui/carousel.tsx` and `src/components/ui/button.tsx` derive
+from [shadcn/ui](https://github.com/shadcn-ui/ui), also MIT. See [LICENSE](./LICENSE).
