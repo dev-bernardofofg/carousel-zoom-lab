@@ -9,9 +9,9 @@ export type ZoomState = {
 
 const INITIAL_STATE: ZoomState = { scale: 1, x: 0, y: 0, zoomed: false };
 
-// Lê o transform direto do DOM em vez de instrumentar o componente. Assim o
-// painel observa o que o CarouselZoom realmente produziu, sem que o próprio
-// componente precise expor estado só para o teste.
+// Reads the transform straight from the DOM instead of instrumenting the
+// component, so the panel observes what CarouselZoom actually produced without
+// the component having to expose state purely for the sake of the test.
 const parseTransform = (element: HTMLElement): Omit<ZoomState, "zoomed"> => {
   const matrix = new DOMMatrixReadOnly(getComputedStyle(element).transform);
   return { scale: matrix.a, x: matrix.e, y: matrix.f };

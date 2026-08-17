@@ -13,8 +13,8 @@ import {
 import { ZoomInspector } from "@/components/zoom-inspector";
 import { useZoomInspector } from "@/hooks/use-zoom-inspector";
 
-// Conteúdo desenhado em SVG em vez de imagem remota: a grade e os marcadores de
-// canto tornam o clamp de borda e a nitidez do zoom visíveis a olho nu.
+// Content drawn in SVG rather than a remote image: the grid and the corner
+// markers make edge clamping and zoom sharpness visible to the naked eye.
 function GridBoard({ label, tone }: { label: string; tone: string }) {
   return (
     <svg
@@ -25,15 +25,25 @@ function GridBoard({ label, tone }: { label: string; tone: string }) {
       aria-label={label}
     >
       <defs>
-        <pattern id={`grid-${label}`} width="20" height="20" patternUnits="userSpaceOnUse">
-          <path d="M 20 0 L 0 0 0 20" fill="none" stroke={tone} strokeWidth="0.5" />
+        <pattern
+          id={`grid-${label}`}
+          width="20"
+          height="20"
+          patternUnits="userSpaceOnUse"
+        >
+          <path
+            d="M 20 0 L 0 0 0 20"
+            fill="none"
+            stroke={tone}
+            strokeWidth="0.5"
+          />
         </pattern>
       </defs>
 
       <rect width="400" height="300" fill="#fff" />
       <rect width="400" height="300" fill={`url(#grid-${label})`} />
 
-      {/* Marcadores de canto: se algum sumir ao arrastar, o clamp falhou. */}
+      {/* Corner markers: if one disappears while panning, clamping failed. */}
       <circle cx="12" cy="12" r="7" fill={tone} />
       <circle cx="388" cy="12" r="7" fill={tone} />
       <circle cx="12" cy="288" r="7" fill={tone} />
@@ -50,7 +60,7 @@ function GridBoard({ label, tone }: { label: string; tone: string }) {
         {label}
       </text>
       <text x="200" y="180" textAnchor="middle" fontSize="9" fill="#666">
-        texto pequeno para conferir nitidez ao ampliar
+        small text to check sharpness when zoomed
       </text>
     </svg>
   );
@@ -62,9 +72,9 @@ function DenseText() {
       <p className="text-[7px] leading-tight text-neutral-800">
         {Array.from({ length: 40 }, (_, index) => (
           <span key={index}>
-            Linha {index + 1}: o zoom por transform escala o texto já rasterizado,
-            então ele perde nitidez ao ampliar — diferente de um canvas
-            redesenhado na resolução nova.{" "}
+            Line {index + 1}: transform-based zoom scales already rasterised
+            text, so it loses sharpness as it grows — unlike a canvas redrawn at
+            the new resolution.{" "}
           </span>
         ))}
       </p>
@@ -73,10 +83,22 @@ function DenseText() {
 }
 
 const SLIDES = [
-  { id: "grade", label: "Grade", render: () => <GridBoard label="Grade" tone="#0ea5e9" /> },
-  { id: "texto", label: "Texto denso", render: () => <DenseText /> },
-  { id: "retrato", label: "Retrato", render: () => <GridBoard label="Retrato" tone="#e11d48" /> },
-  { id: "quadro", label: "Quadro", render: () => <GridBoard label="Quadro" tone="#16a34a" /> },
+  {
+    id: "grid",
+    label: "Grid",
+    render: () => <GridBoard label="Grid" tone="#0ea5e9" />,
+  },
+  { id: "text", label: "Dense text", render: () => <DenseText /> },
+  {
+    id: "portrait",
+    label: "Portrait",
+    render: () => <GridBoard label="Portrait" tone="#e11d48" />,
+  },
+  {
+    id: "board",
+    label: "Board",
+    render: () => <GridBoard label="Board" tone="#16a34a" />,
+  },
 ];
 
 function App() {
@@ -85,8 +107,8 @@ function App() {
   const [dragAttempts, setDragAttempts] = React.useState(0);
   const dragCountRef = React.useRef(0);
 
-  // Passar `watchDrag` pelas opções prova a composição: o Carousel precisa
-  // continuar respeitando o callback do usuário quando o zoom não travou nada.
+  // Passing `watchDrag` through the options proves the composition: Carousel
+  // must keep honouring the user's callback whenever zoom has vetoed nothing.
   const opts = React.useMemo(
     () => ({
       watchDrag: () => {
@@ -122,7 +144,7 @@ function App() {
       <header className="mb-6">
         <h1 className="text-xl font-bold">CarouselZoom</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Pinça, arrasto e duplo toque dentro de um carrossel embla.
+          Pinch, pan and double tap inside an embla carousel.
         </p>
       </header>
 
@@ -152,7 +174,7 @@ function App() {
               onClick={() => api?.scrollPrev()}
               disabled={current === 0}
             >
-              Anterior
+              Previous
             </Button>
             <Button
               variant="outline"
@@ -160,12 +182,12 @@ function App() {
               onClick={() => api?.scrollNext()}
               disabled={current === SLIDES.length - 1}
             >
-              Próximo
+              Next
             </Button>
           </div>
 
           <Button variant="ghost" size="sm" onClick={resetCounter}>
-            Zerar contador
+            Reset counter
           </Button>
         </div>
       </div>
@@ -180,49 +202,52 @@ function App() {
       </section>
 
       <section className="mt-8 space-y-3 text-sm">
-        <h2 className="font-semibold">O que verificar</h2>
+        <h2 className="font-semibold">What to check</h2>
 
         <ol className="list-decimal space-y-2 pl-5 text-muted-foreground">
           <li>
-            <strong className="text-foreground">Pinça a partir de 100%.</strong>{" "}
-            Dois dedos ampliam e o conteúdo cresce sob os dedos, não a partir do
-            centro.
+            <strong className="text-foreground">Pinch from 100%.</strong> Two
+            fingers zoom in and the content grows under the fingers, not from the
+            centre.
           </li>
           <li>
-            <strong className="text-foreground">Arrasto ampliado.</strong> Com{" "}
-            <code>scale &gt; 1</code>, arrastar move a imagem e o slide não muda —
-            o contador de drags aceitos precisa ficar parado.
+            <strong className="text-foreground">Panning while zoomed.</strong>{" "}
+            With <code>scale &gt; 1</code>, dragging moves the image and the
+            slide must not change — the accepted drags counter has to stay put.
           </li>
           <li>
-            <strong className="text-foreground">Clamp de borda.</strong> Nenhum
-            dos quatro círculos de canto pode sair de vista ao arrastar até o
-            limite.
+            <strong className="text-foreground">Edge clamping.</strong> None of
+            the four corner circles may leave the viewport when panning to the
+            limit.
           </li>
           <li>
-            <strong className="text-foreground">Arrasto em 100%.</strong> Sem
-            zoom, arrastar troca de slide normalmente e o contador sobe.
+            <strong className="text-foreground">Dragging at 100%.</strong>{" "}
+            Without zoom, dragging changes slides normally and the counter goes
+            up.
           </li>
           <li>
-            <strong className="text-foreground">Duplo toque.</strong> Amplia para
-            2× no ponto tocado; de novo, volta para 100%.
+            <strong className="text-foreground">Double tap.</strong> Zooms to 2×
+            at the tapped point; again, back to 100%.
           </li>
           <li>
-            <strong className="text-foreground">Troca de slide ampliado.</strong>{" "}
-            Amplie, use o botão Próximo: o zoom precisa voltar a 100% sozinho,
-            senão o carrossel ficaria travado.
+            <strong className="text-foreground">
+              Changing slides while zoomed.
+            </strong>{" "}
+            Zoom in, press Next: the zoom must reset on its own, otherwise the
+            carousel would stay locked.
           </li>
           <li>
-            <strong className="text-foreground">Rolagem da página.</strong> Em
-            100%, arrastar na vertical sobre o carrossel deve rolar a página.
+            <strong className="text-foreground">Page scrolling.</strong> At 100%,
+            a vertical drag over the carousel should scroll the page.
           </li>
         </ol>
       </section>
 
       <section className="mt-8 space-y-3 text-sm">
-        <h2 className="font-semibold">Variante de reset puro</h2>
+        <h2 className="font-semibold">Reset-only variant</h2>
         <p className="text-muted-foreground">
-          <code>doubleTapZoom={"{1}"}</code> e <code>maxZoom={"{2}"}</code>: o
-          duplo toque só reseta, nunca amplia.
+          <code>doubleTapZoom={"{1}"}</code> and <code>maxZoom={"{2}"}</code>:
+          double tap only resets, never zooms in.
         </p>
 
         <Carousel className="w-full">
@@ -244,14 +269,14 @@ function App() {
         </Carousel>
       </section>
 
-      {/* Espaço para validar que a rolagem vertical da página sobrevive ao
-          touch-action do componente. */}
+      {/* Room to verify that page scrolling survives the component's
+          touch-action handling. */}
       <section className="mt-8 space-y-2 text-sm text-muted-foreground">
-        <h2 className="font-semibold text-foreground">Área de rolagem</h2>
+        <h2 className="font-semibold text-foreground">Scroll area</h2>
         {Array.from({ length: 12 }, (_, index) => (
           <p key={index}>
-            Parágrafo {index + 1} — role a página com o dedo sobre o carrossel
-            acima para confirmar que o gesto vertical não foi capturado.
+            Paragraph {index + 1} — scroll the page with your finger over the
+            carousel above to confirm the vertical gesture was not captured.
           </p>
         ))}
       </section>

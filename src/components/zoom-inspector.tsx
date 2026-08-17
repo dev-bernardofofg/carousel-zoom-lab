@@ -41,7 +41,7 @@ export function ZoomInspector({
 }: ZoomInspectorProps) {
   return (
     <div className="rounded-lg border bg-background/95 p-3 text-xs shadow-sm backdrop-blur">
-      <p className="mb-2 font-semibold">Estado</p>
+      <p className="mb-2 font-semibold">State</p>
 
       <div className="space-y-1">
         <Row label="scale" value={state.scale.toFixed(3)} />
@@ -53,17 +53,17 @@ export function ZoomInspector({
           tone={state.zoomed ? "locked" : undefined}
         />
         <Row
-          label="drag do embla"
-          value={state.zoomed ? "travado" : "liberado"}
+          label="embla drag"
+          value={state.zoomed ? "locked" : "free"}
           tone={state.zoomed ? "locked" : "ok"}
         />
         <Row label="slide" value={`${slideIndex + 1} / ${slideCount}`} />
-        <Row label="drags aceitos" value={String(dragAttempts)} />
+        <Row label="accepted drags" value={String(dragAttempts)} />
       </div>
 
       <p className="mt-3 leading-relaxed text-muted-foreground">
-        Ampliado, arrastar não pode mudar o slide nem aumentar o contador de
-        drags aceitos.
+        While zoomed, dragging must not change the slide nor increment the
+        accepted drags counter.
       </p>
     </div>
   );

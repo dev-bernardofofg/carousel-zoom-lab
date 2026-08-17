@@ -17,8 +17,8 @@ Two things, and only the first touches existing behaviour:
 
 ## Scope: the carousel is four files, not one
 
-| Path | Size |
-|---|---|
+| Path                                           | Size    |
+| ---------------------------------------------- | ------- |
 | `apps/v4/registry/new-york-v4/ui/carousel.tsx` | 5,566 b |
 | `apps/v4/registry/bases/radix/ui/carousel.tsx` | 6,090 b |
 | `apps/v4/registry/bases/base/ui/carousel.tsx`  | 6,088 b |
@@ -66,9 +66,9 @@ Tests run with `pnpm test` (Vitest).
 - [ ] **Test on real devices.** Android and iOS. `setPointerCapture` with
       multiple pointers is precisely where these implementations diverge between
       browsers, and none of it reproduces on desktop.
-- [ ] **Translate the code comments to English.** The component still carries
-      Portuguese comments from where it was written. Note this means the copy in
-      the origin app and the upstream copy will diverge.
+- [x] **Translate the code comments to English.** Done — `carousel.tsx` here is
+      PR-ready. It now deliberately diverges from the copy in the app it came
+      from, where Portuguese comments are the right call.
 - [ ] **Apply to all four registries** and diff each one.
 - [ ] **Add `carousel-zoom.tsx`** to the examples directory.
 - [ ] **Update the three `carousel.mdx` files** documenting the new slot and its

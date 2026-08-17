@@ -248,8 +248,8 @@ function CarouselZoom({
   const pinchOriginRef = React.useRef<PinchOrigin | null>(null);
   const panOriginRef = React.useRef<PanOrigin | null>(null);
   const lastTapRef = React.useRef<TapRecord | null>(null);
-  // O ponteiro é solto antes de o React processar o último setTransform, então o
-  // fim do gesto precisa ler do ref — pelo state viria um frame atrasado.
+  // The pointer is released before React processes the last setTransform, so the
+  // end of the gesture must read from the ref — state would be a frame behind.
   const transformRef = React.useRef<ZoomTransform>({ scale: 1, x: 0, y: 0 });
 
   const [transform, setTransform] = React.useState<ZoomTransform>({
@@ -257,13 +257,13 @@ function CarouselZoom({
     x: 0,
     y: 0,
   });
-  // Enquanto o gesto acontece o conteúdo segue os dedos sem transição; a
-  // animação só entra ao soltar, para acomodar o clamp das bordas.
+  // While the gesture runs the content follows the fingers with no transition;
+  // the animation only kicks in on release, to absorb the edge clamping.
   const [isGesturing, setIsGesturing] = React.useState(false);
 
   const isZoomed = transform.scale > minZoom;
 
-  // Impede que o conteúdo seja arrastado para fora das próprias bordas.
+  // Keeps the content from being dragged past its own edges.
   const applyTransform = React.useCallback((next: ZoomTransform) => {
     const container = containerRef.current;
     const content = contentRef.current;
@@ -271,8 +271,8 @@ function CarouselZoom({
     let { x, y } = next;
 
     if (container && content) {
-      // offsetWidth/Height ignoram o transform, então medem o conteúdo na
-      // escala 1 — a base correta para saber quanto sobra ao ampliar.
+      // offsetWidth/Height ignore the transform, so they measure the content at
+      // scale 1 — the right basis for how much overflows once zoomed.
       const overflowX =
         content.offsetWidth * next.scale - container.clientWidth;
       const overflowY =
@@ -289,8 +289,8 @@ function CarouselZoom({
     setTransform(clamped);
   }, []);
 
-  // Amplia mantendo sob o dedo o mesmo ponto do conteúdo. `focal` é relativo ao
-  // centro do container, que é a origem do transform.
+  // Zooms while keeping the same content point under the finger. `focal` is
+  // relative to the container centre, which is the transform origin.
   const zoomToPoint = React.useCallback(
     (scale: number, focalX: number, focalY: number) => {
       const current = transformRef.current;
@@ -312,8 +312,8 @@ function CarouselZoom({
     lockDrag(false);
   }, [lockDrag, minZoom]);
 
-  // Trocar de slide com o anterior ampliado deixaria o carrossel travado, já que
-  // o arrasto segue vetado enquanto houver zoom.
+  // Changing slides while the previous one is zoomed would leave the carousel
+  // stuck, since dragging stays vetoed for as long as zoom is active.
   React.useEffect(() => {
     if (!api) return;
 
@@ -369,7 +369,7 @@ function CarouselZoom({
     const points = [...pointersRef.current.values()];
 
     if (points.length === 2) {
-      // Dois dedos sempre são pinça, mesmo a partir da escala 1.
+      // Two fingers always mean pinch, even starting from scale 1.
       panOriginRef.current = null;
       lockDrag(true);
       setIsGesturing(true);
@@ -380,8 +380,8 @@ function CarouselZoom({
       return;
     }
 
-    // Na escala 1 o gesto de um dedo pertence ao embla: capturá-lo aqui mataria
-    // o arrasto entre slides.
+    // At scale 1 a single-pointer gesture belongs to embla: capturing it here
+    // would kill dragging between slides.
     if (points.length === 1 && transformRef.current.scale > minZoom) {
       event.currentTarget.setPointerCapture(event.pointerId);
       setIsGesturing(true);
@@ -446,7 +446,7 @@ function CarouselZoom({
     if (hadPinch && pointersRef.current.size < 2) {
       pinchOriginRef.current = null;
 
-      // Voltar ao tamanho original devolve o arrasto ao carrossel.
+      // Returning to the original size hands dragging back to the carousel.
       if (transformRef.current.scale <= minZoom) resetZoom();
     }
 
@@ -456,7 +456,7 @@ function CarouselZoom({
       ? Math.hypot(event.clientX - pan.pointerX, event.clientY - pan.pointerY)
       : 0;
 
-    // Só um toque parado conta: arrasto e pinça nunca viram duplo toque.
+    // Only a still tap counts: drags and pinches never become a double tap.
     if (!hadPinch && travelled < DOUBLE_TAP_RADIUS / 2) registerTap(event);
 
     panOriginRef.current = null;

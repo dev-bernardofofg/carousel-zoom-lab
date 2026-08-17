@@ -11,8 +11,8 @@ export default defineConfig({
     },
   },
   server: {
-    // Exposto na rede para abrir pelo IP no celular — a pinça e o duplo toque
-    // só podem ser validados em aparelho real.
+    // Exposed on the network so it can be opened by IP from a phone: pinch and
+    // double tap can only be validated on a real device.
     host: true,
     port: 5180,
   },
